@@ -70,3 +70,27 @@ Wifi password is limited by design to 21 characters and Wifi SSID to 12 characte
 | 22 F023 | Download status |
 | 22 F024 | Installation status |
 
+#### Observed values
+
+*Observed on one car only: Peugeot 308 P5 (2022), BSRF software 1.19.1.22.50.25. Other versions may answer differently.*
+
+| Zone | Answer | Observed when |
+|--|--|--|
+| F021 / F022 | 7F2222 | Before F020 is written |
+| F021 | 62F02101 | Right after F020 is written, connecting |
+| F021 | 62F02102 | 17 to 29 seconds later with Internet access, 44 to 57 seconds later **without** |
+| F022 | 62F02200 | No Internet access (yet) |
+| F022 | 62F02201 | Internet access works, 21 to 33 seconds after F020 is written |
+| F023 | 62F02304000000000000000000 | No download |
+| F024 | 62F02403000000 | No installation |
+
+F021 also returned *00* or *04* before *02* on an access point that never gave the car Internet access. Use **F022** to know if the connection works.
+
+#### Notes
+
+- A [copy of the Peugeot 308 service manual](https://www.peu308.com/audio_amp_navigation_amp_telematics_amp_telephone_amp_multimedia_updating_procedure_software_update_via_ota_over_the_air_without_the_diagnostic_tool-883.html) gives the same limits: SSID 1 to 12 characters, password 8 to 21 characters. Only full length values (12 and 21) were tested here, how shorter ones must be padded in F020 is unknown
+- Zone F020 can't be read back (*7F2231*)
+- Keep the BSRF diagnostic session open with Keep-Alive (*3E00*): WIFI disconnects about 8 seconds after it stops (measured without Internet access)
+- WIFI connects without Steps 1 and 2, they are not needed to test the connection
+- After Step 2, VSM zone DB57 changed from *00* to *01*. It was still *01* 13 minutes later and back to *00* the next morning
+- A successful answer to Step 2 doesn't mean that an update is available: no update was offered and F023 / F024 never changed
